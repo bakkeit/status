@@ -60,3 +60,11 @@ collection or publishing stops, the last published snapshot ages visibly.
 Infrastructure setup and the operator runbook live in the private
 `platform-bakkeit` repository. The dashboard contains no monitoring history or
 service availability claims.
+
+## Maintenance signals
+
+The dashboard accepts both version 1 snapshots and version 2 snapshots with
+maintenance data. Version 2 carries a pending package count from a simulated
+standard APT upgrade using local package lists, and an Ubuntu reboot flag.
+Each check can be unknown. Old measurements remain visible with their original
+timestamps. Maintenance alerts require fresh observations.

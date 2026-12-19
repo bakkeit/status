@@ -18,9 +18,8 @@ const pct = (value) =>
   new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(value);
 const time = (value) =>
   new Intl.DateTimeFormat("nb-NO", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
+    dateStyle: "medium",
+    timeStyle: "short",
     timeZone: "Europe/Oslo",
   }).format(new Date(value));
 function metric(label, percent, detail, disk = false) {
@@ -50,40 +49,56 @@ function metric(label, percent, detail, disk = false) {
   }
   return box;
 }
+function maintenanceStatus(server) {
+  const maintenance = server.metrics?.maintenance;
+  if (serverState(server) !== "fresh" || !maintenance)
+    return [null, null];
+  return [maintenance.pending_updates, maintenance.reboot_required];
+}
+
+function maintenancePanel(server) {
+  const [updates, reboot] = maintenanceStatus(server);
+  const panel = el("section", "maintenance");
+  panel.append(el("h4", "", "Vedlikehold"));
+  const details = el("dl");
+  for (const [label, value, state] of [
+    ["Pakkeoppdateringer", updates === null ? "Ukjent" : pct(updates),
+      updates > 0 ? "warning" : updates === null ? "unknown" : "clear"],
+    ["Omstart", reboot === null ? "Ukjent" : reboot ? "Kreves" : "Ikke påkrevd",
+      reboot ? "critical" : reboot === null ? "unknown" : "clear"],
+  ]) {
+    const row = el("div");
+    row.append(el("dt", "", label), el("dd", state, value));
+    details.append(row);
+  }
+  panel.append(details);
+  return panel;
+}
+
 function card(server) {
   const state = serverState(server);
   const m = server.metrics;
   const article = el("article", "server");
   const header = el("div", "card-header");
-  const identity = el("div", "server-identity");
-  identity.append(el("span", "server-icon", server.id === "mx" ? "✉" : "▤"));
-  const names = el("div");
-  names.append(
+  const identity = el("div");
+  identity.append(
     el("h3", "", server.name),
     el(
       "p",
       "role",
-      server.id === "mx" ? "MAIL · MAILCOW / SOGo" : "LAGRING · NEXTCLOUD",
+      server.id === "mx" ? "E-post · Mailcow / SOGo" : "Skylagring · Nextcloud",
     ),
   );
-  identity.append(names);
-  const badge = el("span", `badge ${state}`);
-  badge.append(
-    el("span", "dot"),
-    document.createTextNode(
-      {
-        fresh: "Ferske målinger",
-        stale: "Foreldede data",
-        unavailable: "Utilgjengelig",
-      }[state],
-    ),
-  );
+  const badge = el("span", `badge ${state}`, {
+    fresh: "Ferske målinger",
+    stale: "Foreldede data",
+    unavailable: "Utilgjengelig",
+  }[state]);
   header.append(identity, badge);
-  article.append(header);
+  article.append(header, maintenancePanel(server));
   if (!m) {
     const empty = el("div", "empty");
     empty.append(
-      el("span", "empty-icon", "◌"),
       el("strong", "", "Måling utilgjengelig"),
       el("span", "", "Nye målinger vises når innsamlingen lykkes."),
     );
@@ -91,7 +106,7 @@ function card(server) {
   } else {
     const body = el("div", "card-body");
     body.append(
-      metric("CPU-bruk", m.cpu_percent, ["Målt over 1 sekund", "Alle kjerner"]),
+      metric("CPU-bruk", m.cpu_percent),
     );
     body.append(
       metric(
@@ -131,10 +146,7 @@ function card(server) {
     article.append(body);
   }
   const bottom = el("div", "card-bottom");
-  const label = el("span", "private-label");
-  label.append(el("span", "dot"), document.createTextNode("Privat innsamling"));
   bottom.append(
-    label,
     el(
       "span",
       "",
@@ -146,11 +158,44 @@ function card(server) {
   article.append(bottom);
   return article;
 }
+function renderSummary(servers) {
+  const summary = document.querySelector("#summary");
+  const issues = [];
+  for (const server of servers) {
+    const [updates, reboot] = maintenanceStatus(server);
+    if (reboot) issues.push([server.name, "Omstart kreves", "critical"]);
+    if (updates > 0)
+      issues.push([server.name, `${pct(updates)} ventende pakkeoppdateringer`, "warning"]);
+    const state = serverState(server);
+    if (state === "stale") {
+      issues.push([server.name, "Målingene er foreldet", "unknown"]);
+    } else if (state === "unavailable") {
+      issues.push([server.name, "Måling mangler", "unknown"]);
+    } else if (updates === null || reboot === null) {
+      issues.push([server.name, "Ufullstendig vedlikeholdsstatus", "unknown"]);
+    }
+  }
+  const list = el("ul");
+  const priority = { critical: 0, warning: 1, unknown: 2 };
+  issues.sort((a, b) => priority[a[2]] - priority[b[2]]);
+  for (const [name, message, state] of issues) {
+    const row = el("li", state);
+    row.append(el("strong", "", message), el("span", "", name));
+    list.append(row);
+  }
+  summary.replaceChildren(
+    el("h2", "", issues.length ? "Oppfølging" : "Ingen ventende pakkeoppdateringer eller omstarter"),
+    ...(issues.length ? [list] : []),
+  );
+  summary.hidden = false;
+}
+
 function render() {
   if (!snapshot) return;
+  renderSummary(snapshot.servers);
   container.replaceChildren(...snapshot.servers.map(card));
   document.querySelector("#last-update").textContent = snapshot.generated_at
-    ? `Siste innsamling ${time(snapshot.generated_at)} norsk tid`
+    ? `${time(snapshot.generated_at)} norsk tid`
     : "Ingen publiserte målinger ennå";
 }
 async function refresh() {

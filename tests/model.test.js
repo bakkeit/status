@@ -90,3 +90,26 @@ test("unknown fields, private data and unsafe labels are rejected", () => {
     assert.throws(() => validateSnapshot(data));
   }
 });
+
+test("maintenance only accepts versioned counts and reboot flags", () => {
+  const data = sample();
+  const metrics = data.servers[0].metrics;
+  metrics.maintenance = { pending_updates: 7, reboot_required: true };
+  assert.throws(() => validateSnapshot(data));
+  data.version = 2;
+  validateSnapshot(data);
+  metrics.maintenance = { pending_updates: null, reboot_required: null };
+  validateSnapshot(data);
+  for (const maintenance of [
+    { pending_updates: -1, reboot_required: false },
+    { pending_updates: 1.5, reboot_required: false },
+    { pending_updates: 0, reboot_required: "false" },
+    { pending_updates: 0, reboot_required: false, package_names: ["private"] },
+    { "pending_updates,reboot_required": "private" },
+  ]) {
+    metrics.maintenance = maintenance;
+    assert.throws(() => validateSnapshot(data));
+  }
+  delete metrics.maintenance;
+  assert.throws(() => validateSnapshot(data));
+});

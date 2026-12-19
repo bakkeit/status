@@ -7,7 +7,7 @@
       name="description"
       content="Ressursoversikt for BakkeIT sine produksjonsservere."
     />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -35,25 +35,22 @@
             <span class="brand-subtitle">Serverstatus</span>
           </span>
         </a>
-        <span class="nav-label"><span class="dot"></span> Infrastruktur</span>
+        <span class="nav-label">Infrastruktur</span>
       </div>
     </header>
     <main class="shell">
       <section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">Serveroversikt</h1>
-          <p class="lead">Ressursbruk for mail og skylagring.</p>
+          <p class="lead">Ressursbruk og vedlikehold for e-post og skylagring.</p>
         </div>
-        <div class="refresh-note">
-          <div>
-            Oppdateres ca. hvert 5. minutt<small id="last-update"
-              >Venter på målinger</small
-            >
-          </div>
+        <div class="refresh-note">Siste innsamling
+          <strong id="last-update">Venter på målinger</strong>
         </div>
       </section>
+      <div id="summary" class="summary" role="status" hidden></div>
       <div class="section-heading">
-        <h2>Produksjon <span>02</span></h2>
+        <h2>Produksjon</h2>
         <span>Helsinki, Finland</span>
       </div>
       <p id="notice" class="notice" role="status" hidden></p>
@@ -66,11 +63,8 @@
         <p class="loading">Henter siste målinger …</p>
       </section>
       <aside class="explanation">
-        <span aria-hidden="true">ⓘ</span>
-        <p>
-          Viser serverressurser, ikke funksjonstester av mail eller Nextcloud.
-          Tidspunktet på hvert kort viser når serveren sist ble målt.
-        </p>
+        <p>Pakkeoppdateringer beregnes fra servernes lokale APT-lister.
+          Siden viser servermålinger. Tilgjengelighet for e-post og Nextcloud må sjekkes i tjenestene.</p>
       </aside>
     </main>
     <footer class="shell footer">
