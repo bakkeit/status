@@ -4,7 +4,8 @@ const exact = (value, keys) =>
   value &&
   typeof value === "object" &&
   !Array.isArray(value) &&
-  Object.keys(value).sort().join(",") === [...keys].sort().join(",");
+  Object.keys(value).length === keys.length &&
+  keys.every((key) => Object.hasOwn(value, key));
 const number = (value) => Number.isFinite(value) && value >= 0;
 const timestamp = (value) =>
   typeof value === "string" &&
@@ -16,7 +17,7 @@ const text = (value) =>
 export function validateSnapshot(data) {
   if (
     !exact(data, ["version", "generated_at", "servers"]) ||
-    data.version !== 1 ||
+    (data.version !== 1 && data.version !== 2) ||
     !(data.generated_at === null || timestamp(data.generated_at)) ||
     !Array.isArray(data.servers) ||
     data.servers.length !== 2
@@ -51,7 +52,15 @@ export function validateSnapshot(data) {
         "os_name",
         "os_version",
         "uptime_seconds",
+        ...(data.version === 2 ? ["maintenance"] : []),
       ]) ||
+      (data.version === 2 &&
+        (!exact(m.maintenance, ["pending_updates", "reboot_required"]) ||
+          !(m.maintenance.pending_updates === null ||
+            (Number.isSafeInteger(m.maintenance.pending_updates) &&
+              m.maintenance.pending_updates >= 0)) ||
+          !(m.maintenance.reboot_required === null ||
+            typeof m.maintenance.reboot_required === "boolean"))) ||
       !number(m.cpu_percent) ||
       m.cpu_percent > 100 ||
       !number(m.memory_total_bytes) ||

@@ -35,10 +35,11 @@ try {
       os_name: "Ubuntu",
       os_version: "22.04",
       uptime_seconds: 28 * 86400 + 6 * 3600,
+      maintenance: { pending_updates: id === "mx" ? 7 : 0, reboot_required: id === "mx" },
     },
   });
   const fixture = {
-    version: 1,
+    version: 2,
     generated_at: now,
     servers: [
       server("mx", 12.8, 4.3, 8, [["System", 150, 92]]),
@@ -56,6 +57,10 @@ try {
   await page.goto("http://127.0.0.1:4174/");
   await page.getByText("Ferske målinger", { exact: true }).first().waitFor();
   assert.equal(await page.locator("[role=meter]").count(), 8);
+  const firstAlert = page.locator("#summary li").first();
+  assert.equal(await firstAlert.locator("strong").textContent(), "Omstart kreves");
+  assert.equal(await firstAlert.locator("span").textContent(), "mx.bakkeit.email");
+  await page.getByText("7 ventende pakkeoppdateringer", { exact: true }).waitFor();
   assert.equal(
     await page
       .locator(".track-fill")
@@ -80,6 +85,8 @@ try {
   await page.reload();
   await page.getByText("Foreldede data", { exact: true }).waitFor();
   await page.getByText("Måling utilgjengelig", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Omstart kreves", { exact: true }).count(), 0);
+  assert.equal(await page.getByText("Ukjent", { exact: true }).count(), 4);
   await page.route("**/status.json*", (route) =>
     route.fulfill({ status: 503 }),
   );
