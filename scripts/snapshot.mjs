@@ -1,4 +1,5 @@
 import { validateSnapshot } from "../site/model.js";
+import { toPublicSnapshot } from "./status-contract.mjs";
 
 // A source-only deploy must retain real measurements and their original age.
 export async function prepareSnapshot(
@@ -22,7 +23,8 @@ export async function prepareSnapshot(
     raw = await response.text();
   }
   if (Buffer.byteLength(raw) > 32768) throw Error("Snapshot too large");
-  const data = validateSnapshot(JSON.parse(raw));
+  const snapshot = JSON.parse(raw);
+  const data = validateSnapshot(snapshot?.version === 3 ? snapshot : toPublicSnapshot(snapshot));
   const age = now - Date.parse(data.generated_at);
   if (!Number.isFinite(age) || age < -60000)
     throw Error("Expected a real snapshot with a valid timestamp");

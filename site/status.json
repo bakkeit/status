@@ -1,1 +1,1 @@
-{"version":1,"generated_at":null,"servers":[{"id":"mx","name":"mx.bakkeit.email","observed_at":null,"metrics":null},{"id":"storage","name":"storage.bakkeit.cloud","observed_at":null,"metrics":null}]}
+{"version":3,"generated_at":null,"servers":[{"id":"mx","observed_at":null,"metrics":null},{"id":"storage","observed_at":null,"metrics":null}]}

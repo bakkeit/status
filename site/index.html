@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Ressursoversikt for BakkeIT sine produksjonsservere."
+      content="Serverstatus for BakkeIT."
     />
     <meta name="color-scheme" content="dark" />
     <meta
@@ -14,8 +14,8 @@
     />
     <title>BakkeIT · Serverstatus</title>
     <link rel="icon" href="./assets/bakkeit-logo.jpg" type="image/jpeg" />
-    <link rel="stylesheet" href="./style.css" />
-    <script src="./app.js" type="module"></script>
+    <link rel="stylesheet" href="./style.css?v=3" />
+    <script src="./app.js?v=3" type="module"></script>
   </head>
   <body>
     <header class="topbar">
@@ -30,28 +30,17 @@
               height="96"
             />
           </span>
-          <span class="brand-copy">
+          <div class="brand-copy">
             <span class="brand-wordmark">BakkeIT</span>
-            <span class="brand-subtitle">Serverstatus</span>
-          </span>
+            <h1>Serverstatus</h1>
+          </div>
         </a>
-        <span class="nav-label">Infrastruktur</span>
       </div>
     </header>
     <main class="shell">
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title">Serveroversikt</h1>
-          <p class="lead">Ressursbruk og vedlikehold for e-post og skylagring.</p>
-        </div>
-        <div class="refresh-note">Siste innsamling
-          <strong id="last-update">Venter på målinger</strong>
-        </div>
-      </section>
-      <div id="summary" class="summary" role="status" hidden></div>
-      <div class="section-heading">
-        <h2>Produksjon</h2>
-        <span>Helsinki, Finland</span>
+      <div class="refresh-note">
+        <span>Siste oppdatering</span>
+        <span id="last-update">–</span>
       </div>
       <p id="notice" class="notice" role="status" hidden></p>
       <section
@@ -60,18 +49,8 @@
         aria-label="Servermålinger"
         aria-live="polite"
       >
-        <p class="loading">Henter siste målinger …</p>
+        <p class="loading">Henter målinger …</p>
       </section>
-      <aside class="explanation">
-        <p>Pakkeoppdateringer beregnes fra servernes lokale APT-lister.
-          Siden viser servermålinger. Tilgjengelighet for e-post og Nextcloud må sjekkes i tjenestene.</p>
-      </aside>
     </main>
-    <footer class="shell footer">
-      <span>BakkeIT <span class="muted">/ Infrastruktur</span></span
-      ><a href="https://github.com/bakkeit/status"
-        >Kildekode <span aria-hidden="true">↗</span></a
-      >
-    </footer>
   </body>
 </html>
