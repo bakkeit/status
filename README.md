@@ -4,12 +4,10 @@ Static, public resource dashboard for mx and storage. Hosted on GitHub Pages at
 `status.bakkeit.cloud` after domain setup. No production credentials or private
 infrastructure configuration belong here. The repository is public by design.
 
-The header and browser icon use the owner-provided dark BakkeIT B/cloud/lock logo
-in `site/assets/bakkeit-logo.jpg`. The original image is preserved; CSS controls
-its display size. The compact header uses a CSS window onto the B/cloud/lock
-mark with a separate readable wordmark and subtitle; the source image and favicon
-remain unchanged. The minimal dark theme follows its navy, cyan and lavender
-palette, with solid panels and restrained resource indicators.
+The dashboard identifies each server by its role and shows the latest
+published collection time in Europe/Oslo. It displays whole percentages for
+CPU, available-memory-based usage and the most-used monitored filesystem.
+Separate labels describe measurement freshness and maintenance.
 
 ## Development
 
@@ -38,8 +36,11 @@ its source. A main push or manual dispatch without a snapshot rebuilds the site
 using the currently published measurements, keeping their original timestamps. If those
 measurements cannot be fetched/validated, publishing fails instead of replacing
 them with empty values. Old values remain visibly stale. Production collection
-subsequently dispatches with the allowlisted JSON contract in `site/model.js`; measurements are included in the artifact, never Git
-commits. Only `site/` is deployed, without private data, tests or collection code.
+dispatches version 3 JSON, validated against the allowlist in `site/model.js`.
+The publisher also converts legacy version 1 and 2 inputs and retained snapshots
+to version 3, preserving their timestamps. Version 3 omits hostnames, OS, uptime,
+exact capacities, disk names and exact patch or reboot details. GitHub Pages
+deploys only `site/`, with measurements included in the artifact.
 
 The GitHub App installed only on this repository needs Actions write permission
 to dispatch the workflow. Its private key stays in the private infrastructure
@@ -63,8 +64,6 @@ service availability claims.
 
 ## Maintenance signals
 
-The dashboard accepts both version 1 snapshots and version 2 snapshots with
-maintenance data. Version 2 carries a pending package count from a simulated
-standard APT upgrade using local package lists, and an Ubuntu reboot flag.
-Each check can be unknown. Old measurements remain visible with their original
-timestamps. Maintenance alerts require fresh observations.
+The private collector derives package and reboot signals. The public dashboard
+shows only whether maintenance requires attention, has no known needs, or is
+unknown. Maintenance alerts require fresh observations.

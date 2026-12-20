@@ -1,17 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import {
-  validateSnapshot,
-  serverState,
-  usedPercent,
-  uptime,
-} from "../site/model.js";
+import { toPublicSnapshot, validateSnapshot } from "../scripts/status-contract.mjs";
+import { validateSnapshot as validatePublicSnapshot, serverState } from "../site/model.js";
 const baseline = JSON.parse(
   await readFile(new URL("../site/status.json", import.meta.url)),
 );
 export function sample() {
   const data = structuredClone(baseline);
+  data.version = 1;
+  data.servers[0].name = "mx.bakkeit.email";
+  data.servers[1].name = "storage.bakkeit.cloud";
   data.generated_at = "2026-10-25T14:00:00Z";
   data.servers[0].observed_at = data.generated_at;
   data.servers[0].metrics = {
@@ -32,7 +31,7 @@ export function sample() {
   return data;
 }
 test("initial state and partial host failure are supported", () => {
-  assert.equal(validateSnapshot(baseline), baseline);
+  assert.equal(validatePublicSnapshot(baseline), baseline);
   validateSnapshot(sample());
   assert.equal(serverState(baseline.servers[0]), "unavailable");
 });
@@ -43,10 +42,24 @@ test("fresh, stale and future measurements are distinguished", () => {
   assert.equal(serverState(host, observed + 15 * 60_000 + 1), "stale");
   assert.equal(serverState(host, observed - 120_000), "stale");
 });
-test("Linux available memory and uptime have the expected meaning", () => {
-  assert.equal(usedPercent(8000, 6000), 25);
-  assert.equal(uptime(90061), "1 d 1 t");
-  assert.equal(uptime(61), "0 t 1 min");
+test("legacy snapshots project only whole percentages and coarse maintenance", () => {
+  const data = sample();
+  data.servers[0].metrics.disks.push({ label: "Data", total_bytes: 1000, available_bytes: 90 });
+  const projected = toPublicSnapshot(data);
+  assert.deepEqual(validatePublicSnapshot(projected), {
+    version: 3,
+    generated_at: data.generated_at,
+    servers: [
+      {
+        id: "mx",
+        observed_at: data.generated_at,
+        metrics: { cpu_percent: 12, memory_percent: 25, disk_percent: 91, maintenance: "unknown" },
+      },
+      { id: "storage", observed_at: null, metrics: null },
+    ],
+  });
+  projected.servers[0].metrics.os_version = "22.04";
+  assert.throws(() => validatePublicSnapshot(projected));
 });
 test("unknown fields, private data and unsafe labels are rejected", () => {
   for (const mutate of [
